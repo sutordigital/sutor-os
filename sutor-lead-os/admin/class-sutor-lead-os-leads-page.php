@@ -38,14 +38,14 @@ class Sutor_Lead_OS_Leads_Page {
 			<table class="widefat striped">
 				<thead>
 					<tr>
-						<th>Created (UTC)</th>
-						<th>Lead ID</th>
-						<th>Name</th>
-						<th>Phone</th>
-						<th>Qualified</th>
-						<th>Reason</th>
-						<th>Attribution</th>
-						<th>Answers</th>
+						<th class="slos-col-created">Created (UTC)</th>
+						<th class="slos-col-lead-id">Lead ID</th>
+						<th class="slos-col-name">Name</th>
+						<th class="slos-col-phone">Phone</th>
+						<th class="slos-col-qualified">Qualified</th>
+						<th class="slos-col-reason">Reason</th>
+						<th class="slos-col-attribution">Attribution</th>
+						<th class="slos-col-answers">Answers</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -53,13 +53,13 @@ class Sutor_Lead_OS_Leads_Page {
 					<tr><td colspan="8">No leads yet.</td></tr>
 				<?php else : foreach ( $leads as $lead ) : ?>
 					<tr>
-						<td><?php echo esc_html( $lead->created_at ); ?></td>
-						<td><code><?php echo esc_html( $lead->lead_id ); ?></code></td>
-						<td><?php echo esc_html( $lead->contact_name ); ?></td>
-						<td><?php echo esc_html( $lead->contact_phone ); ?></td>
-						<td><?php echo (int) $lead->qualified ? 'Yes' : 'No'; ?></td>
-						<td><?php echo esc_html( $lead->qualify_reason ); ?></td>
-						<td>
+						<td class="slos-col-created"><?php echo esc_html( $lead->created_at ); ?></td>
+						<td class="slos-col-lead-id"><code><?php echo esc_html( $lead->lead_id ); ?></code></td>
+						<td class="slos-col-name"><?php echo esc_html( $lead->contact_name ); ?></td>
+						<td class="slos-col-phone"><?php echo esc_html( $lead->contact_phone ); ?></td>
+						<td class="slos-col-qualified"><?php echo (int) $lead->qualified ? 'Yes' : 'No'; ?></td>
+						<td class="slos-col-reason"><?php echo esc_html( $lead->qualify_reason ); ?></td>
+						<td class="slos-col-attribution">
 							<?php
 							$bits = array_filter( array(
 								$lead->gclid ? 'gclid' : '',
@@ -67,9 +67,9 @@ class Sutor_Lead_OS_Leads_Page {
 							) );
 							echo esc_html( implode( ', ', $bits ) );
 							?>
-							<div class="description"><?php echo esc_html( $lead->landing_page ); ?></div>
+							<div class="description slos-landing" title="<?php echo esc_attr( $lead->landing_page ); ?>"><?php echo esc_html( $lead->landing_page ); ?></div>
 						</td>
-						<td><?php echo self::answers_html( $lead, $questions ); ?></td>
+						<td class="slos-col-answers"><?php echo self::answers_html( $lead, $questions ); ?></td>
 					</tr>
 				<?php endforeach; endif; ?>
 				</tbody>
