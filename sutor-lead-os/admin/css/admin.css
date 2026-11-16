@@ -72,9 +72,9 @@
 .slos-leads .slos-landing {
   display: block;
   max-width: 10em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-all;
 }
 .slos-leads .slos-col-answers {
   width: auto;
