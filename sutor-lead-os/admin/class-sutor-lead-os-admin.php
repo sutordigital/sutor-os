@@ -89,7 +89,7 @@ class Sutor_Lead_OS_Admin {
 			<?php elseif ( '0' === $updated ) : ?>
 				<div class="notice notice-error is-dismissible"><p>Could not save settings.</p></div>
 			<?php endif; ?>
-			<p class="description">Edit the floating popup title, questions, answers, qualification rules and WhatsApp message. Each site stores its own config in WordPress options — no code changes needed. Place <code>[sutor_enquiry]</code> anywhere you want an enquiry button.</p>
+			<p class="description">Edit the floating popup title, questions, answers, qualification rules and WhatsApp message. Each site stores its own config in WordPress options — no code changes needed. Place <code>[sutor_enquiry]</code> anywhere you want an enquiry button. Use <code>[sutor_enquiry_link]</code> as a link URL (for example <code>href="[sutor_enquiry_link]"</code>) to open the same popup.</p>
 
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="slos-settings-form">
 				<input type="hidden" name="action" value="sutor_lead_os_save" />
