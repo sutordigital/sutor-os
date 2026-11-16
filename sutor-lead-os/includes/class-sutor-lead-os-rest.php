@@ -240,7 +240,14 @@ class Sutor_Lead_OS_REST {
 		return "https://api.whatsapp.com/send?phone=" . $number . "&text=" . rawurlencode( $msg );
 	}
 
-	private static function format_answer_label( $q, $val ) {
+	/**
+	 * Human label for one stored answer. Shared by the WhatsApp message and the Leads admin column.
+	 *
+	 * @param array $q   Question from settings (id, label, type, options).
+	 * @param mixed $val Stored value: option id, list of option ids, or a text/phone string.
+	 * @return string
+	 */
+	public static function format_answer_label( $q, $val ) {
 		if ( in_array( $q["type"], array( "single", "multi" ), true ) ) {
 			$map = array();
 			foreach ( $q["options"] as $opt ) { $map[ $opt["id"] ] = $opt["label"]; }

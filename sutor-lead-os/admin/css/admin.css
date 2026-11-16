@@ -44,3 +44,29 @@
 .slos-switch input:checked + .slos-switch-ui::after { transform: translateX(20px); }
 .slos-switch input:focus-visible + .slos-switch-ui { outline:2px solid #2271b1; outline-offset:2px; }
 .slos-switch-label { min-width:2em; }
+
+.slos-leads table.widefat td { vertical-align: top; }
+.slos-leads .slos-answers {
+  margin: 0;
+  max-width: 28em;
+}
+.slos-leads .slos-answer { margin: 0 0 6px; }
+.slos-leads .slos-answer:last-child { margin-bottom: 0; }
+.slos-leads .slos-answers dt {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.slos-leads .slos-answers dd {
+  margin: 0;
+  line-height: 1.35;
+}
+.slos-leads .slos-answers,
+.slos-leads .slos-answers-raw {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.slos-leads .slos-answers-raw {
+  white-space: pre-wrap;
+  font-size: 11px;
+}
