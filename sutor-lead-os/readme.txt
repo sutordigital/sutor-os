@@ -26,6 +26,12 @@ Use your own link or page-builder button. The URL opens the same popup and does 
 
 Paste `[sutor_enquiry_link]` into a link URL field. If the builder does not expand shortcodes, that literal href still works (including `http://[sutor_enquiry_link]`). The expanded URL is `#sutor-enquiry`.
 
+== Notification email ==
+
+Lead OS → Form Settings → Notification email. Default: sutordigital@gmail.com.
+
+WordPress sends this with wp_mail when a new lead is saved (the same moment as lead_saved). An empty or invalid address uses the default. Opening the form, opening WhatsApp without a completed save, or resubmitting a duplicate lead does not send another email. The site must already be able to send WordPress mail. This plugin does not configure SMTP.
+
 == Dialog position ==
 
 Lead OS → Form Settings → Dialog position. Default is Low right (`bottom_right`), the bottom-right corner. Other choices: Top left, Top right, Middle (center of the screen), Low left (bottom left). The floating button stays in the bottom-right corner.

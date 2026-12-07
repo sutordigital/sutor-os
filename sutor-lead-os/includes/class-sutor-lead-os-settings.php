@@ -18,7 +18,8 @@ class Sutor_Lead_OS_Settings {
 			$stored = array();
 		}
 		$settings = wp_parse_args( $stored, Sutor_Lead_OS::default_settings() );
-		$settings['dialog_position'] = self::sanitize_dialog_position( $settings['dialog_position'] ?? '' );
+		$settings['dialog_position']    = self::sanitize_dialog_position( $settings['dialog_position'] ?? '' );
+		$settings['notification_email'] = self::sanitize_notification_email( $settings['notification_email'] ?? '' );
 		return $settings;
 	}
 
@@ -46,6 +47,7 @@ class Sutor_Lead_OS_Settings {
 		$clean['dialog_position']   = self::sanitize_dialog_position( $raw['dialog_position'] ?? '' );
 		$clean['whatsapp_number']   = preg_replace( '/[^0-9]/', '', (string) ( $raw['whatsapp_number'] ?? '' ) );
 		$clean['whatsapp_template'] = sanitize_textarea_field( $raw['whatsapp_template'] ?? '' );
+		$clean['notification_email'] = self::sanitize_notification_email( $raw['notification_email'] ?? '' );
 		$clean['enable_gtm']        = empty( $raw['enable_gtm'] ) ? 0 : 1;
 		$clean['supabase_url']      = esc_url_raw( $raw['supabase_url'] ?? '' );
 		$clean['supabase_anon_key'] = sanitize_text_field( $raw['supabase_anon_key'] ?? '' );
@@ -65,6 +67,20 @@ class Sutor_Lead_OS_Settings {
 		$value = sanitize_key( (string) $value );
 		$allowed = array( 'top_left', 'top_right', 'center', 'bottom_left', 'bottom_right' );
 		return in_array( $value, $allowed, true ) ? $value : 'bottom_right';
+	}
+
+	/**
+	 * Notification recipient. Empty or invalid values use the built-in default.
+	 *
+	 * @param mixed $value
+	 * @return string
+	 */
+	public static function sanitize_notification_email( $value ) {
+		$email = sanitize_email( (string) $value );
+		if ( '' === $email || ! is_email( $email ) ) {
+			return Sutor_Lead_OS::default_notification_email();
+		}
+		return $email;
 	}
 
 	private static function sanitize_questions( $questions ) {

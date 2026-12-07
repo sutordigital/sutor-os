@@ -97,6 +97,7 @@ class Sutor_Lead_OS_REST {
 		$created = (bool) $result["created"];
 		if ( $created ) {
 			self::maybe_forward_supabase( $lead, $settings );
+			self::maybe_send_notification( $lead, $settings, $answers );
 		}
 		$wa_url = self::build_wa_url( $settings, $lead, $answers );
 		return rest_ensure_response(
@@ -259,6 +260,164 @@ class Sutor_Lead_OS_REST {
 			return isset( $map[ $val ] ) ? $map[ $val ] : (string) $val;
 		}
 		return (string) $val;
+	}
+
+	/**
+	 * Email the configured recipient when a new lead row is saved.
+	 * Failures stay off the REST response so a mail problem cannot block the save or WhatsApp handoff.
+	 *
+	 * @param object $lead
+	 * @param array  $settings
+	 * @param array  $answers
+	 */
+	private static function maybe_send_notification( $lead, $settings, $answers ) {
+		try {
+			$to = Sutor_Lead_OS_Settings::sanitize_notification_email( $settings["notification_email"] ?? "" );
+			$built = self::build_notification( $lead, $settings, $answers );
+			$sent = wp_mail( $to, $built["subject"], $built["message"], $built["headers"] );
+			if ( ! $sent ) {
+				error_log( "Sutor Lead OS: wp_mail returned false for lead " . $lead->lead_id );
+			}
+		} catch ( \Throwable $e ) {
+			error_log( "Sutor Lead OS: notification email error for lead " . $lead->lead_id . " (" . get_class( $e ) . ")" );
+		}
+	}
+
+	/**
+	 * Plain-text notification. Includes the saved lead and its source, not plugin secrets.
+	 *
+	 * @param object $lead
+	 * @param array  $settings
+	 * @param array  $answers
+	 * @return array{subject:string,message:string,headers:array}
+	 */
+	private static function build_notification( $lead, $settings, $answers ) {
+		$site = trim( str_replace( array( "\r", "\n" ), " ", wp_specialchars_decode( (string) get_bloginfo( "name" ), ENT_QUOTES ) ) );
+		if ( "" === $site ) {
+			$site = "this site";
+		}
+		$client_id = (string) $lead->client_id;
+		$subject = "New enquiry";
+		if ( "" !== $client_id ) {
+			$subject .= " (" . str_replace( array( "\r", "\n" ), " ", $client_id ) . ")";
+		}
+		$subject .= " on " . $site;
+
+		$lines = array(
+			"A new enquiry was saved.",
+			"",
+			"Site: " . $site,
+			"URL: " . home_url( "/" ),
+			"Client ID: " . $client_id,
+			"Form ID: " . (string) $lead->form_id,
+			"Lead ID: " . (string) $lead->lead_id,
+			"Qualified: " . ( (int) $lead->qualified ? "Yes" : "No" ),
+		);
+		$reason = (string) $lead->qualify_reason;
+		if ( "" !== $reason ) {
+			$reason_label = "";
+			foreach ( (array) ( $settings["qualification_rules"] ?? array() ) as $rule ) {
+				if ( ! is_array( $rule ) ) {
+					continue;
+				}
+				if ( ( $rule["reason"] ?? "" ) === $reason && "" !== (string) ( $rule["reason_label"] ?? "" ) ) {
+					$reason_label = (string) $rule["reason_label"];
+					break;
+				}
+			}
+			$lines[] = "Reason: " . $reason . ( "" !== $reason_label ? " (" . $reason_label . ")" : "" );
+		}
+		if ( ! empty( $lead->created_at ) ) {
+			$lines[] = "Saved (UTC): " . (string) $lead->created_at;
+		}
+		$lines[] = "Leads: " . admin_url( "admin.php?page=sutor-lead-os-leads" );
+		$lines[] = "";
+		$lines[] = "Contact";
+		$lines[] = "Name: " . (string) $lead->contact_name;
+		$lines[] = "Phone: " . (string) $lead->contact_phone;
+		$lines[] = "Email: " . (string) $lead->contact_email;
+		$lines[] = "";
+		$lines[] = "Answers";
+		$answer_lines = self::notification_answer_lines( $settings, $answers );
+		if ( empty( $answer_lines ) ) {
+			$lines[] = "(none)";
+		} else {
+			foreach ( $answer_lines as $line ) {
+				$lines[] = $line;
+			}
+		}
+
+		$source = array(
+			"Landing page" => (string) $lead->landing_page,
+			"UTM source"   => (string) $lead->utm_source,
+			"UTM medium"   => (string) $lead->utm_medium,
+			"UTM campaign" => (string) $lead->utm_campaign,
+			"UTM term"     => (string) $lead->utm_term,
+			"UTM content"  => (string) $lead->utm_content,
+			"gclid"        => (string) $lead->gclid,
+			"gbraid"       => (string) $lead->gbraid,
+			"wbraid"       => (string) $lead->wbraid,
+		);
+		$source_lines = array();
+		foreach ( $source as $label => $value ) {
+			if ( "" === $value ) {
+				continue;
+			}
+			$source_lines[] = $label . ": " . $value;
+		}
+		if ( ! empty( $source_lines ) ) {
+			$lines[] = "";
+			$lines[] = "Source";
+			foreach ( $source_lines as $line ) {
+				$lines[] = $line;
+			}
+		}
+
+		$headers = array( "Content-Type: text/plain; charset=UTF-8" );
+		$reply = str_replace( array( "\r", "\n" ), "", sanitize_email( (string) $lead->contact_email ) );
+		if ( is_email( $reply ) ) {
+			$headers[] = "Reply-To: " . $reply;
+		}
+
+		return array(
+			"subject" => $subject,
+			"message" => implode( "\n", $lines ),
+			"headers" => $headers,
+		);
+	}
+
+	/**
+	 * @param array $settings
+	 * @param array $answers
+	 * @return array<int,string>
+	 */
+	private static function notification_answer_lines( $settings, $answers ) {
+		if ( ! is_array( $answers ) ) {
+			return array();
+		}
+		$lines = array();
+		$seen = array();
+		foreach ( (array) ( $settings["questions"] ?? array() ) as $q ) {
+			if ( ! is_array( $q ) || ! isset( $q["id"] ) ) {
+				continue;
+			}
+			$id = (string) $q["id"];
+			if ( ! array_key_exists( $id, $answers ) ) {
+				continue;
+			}
+			$seen[ $id ] = true;
+			$label = ( isset( $q["label"] ) && "" !== trim( (string) $q["label"] ) ) ? (string) $q["label"] : $id;
+			$lines[] = $label . ": " . self::format_answer_label( $q, $answers[ $id ] );
+		}
+		foreach ( $answers as $id => $val ) {
+			$id = (string) $id;
+			if ( isset( $seen[ $id ] ) ) {
+				continue;
+			}
+			$display = is_array( $val ) ? implode( ", ", array_map( "strval", $val ) ) : (string) $val;
+			$lines[] = $id . ": " . $display;
+		}
+		return $lines;
 	}
 
 	private static function maybe_forward_supabase( $lead, $settings ) {
