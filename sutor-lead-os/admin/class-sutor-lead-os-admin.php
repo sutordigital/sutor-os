@@ -147,6 +147,8 @@ class Sutor_Lead_OS_Admin {
 						<label>WhatsApp number (digits only, with country code) <input type="text" id="slos-wa-number" value="<?php echo esc_attr( $settings['whatsapp_number'] ); ?>" /></label>
 						<label>WhatsApp message template <textarea id="slos-wa-tpl" rows="5"><?php echo esc_textarea( $settings['whatsapp_template'] ); ?></textarea></label>
 						<p class="description">Placeholders: {answers} {lead_id} {client_id} {form_id} {name} {phone}</p>
+						<label>Notification email <input type="email" id="slos-notify-email" value="<?php echo esc_attr( $settings['notification_email'] ); ?>" placeholder="sutordigital@gmail.com" /></label>
+						<p class="description">Sent with <code>wp_mail</code> when a new lead is saved (the same moment as <code>lead_saved</code>). Not sent when someone only opens the form, only opens WhatsApp, or resubmits a lead that was already saved. Leave this blank to use sutordigital@gmail.com. The site must already be able to send WordPress mail.</p>
 						<label class="slos-check"><input type="checkbox" id="slos-enable-gtm" <?php checked( ! empty( $settings['enable_gtm'] ) ); ?> /> Fire GTM dataLayer events</label>
 						<label>Supabase Edge Function base URL (optional) <input type="url" id="slos-sb-url" value="<?php echo esc_attr( $settings['supabase_url'] ); ?>" placeholder="https://xxxx.supabase.co/" /></label>
 						<label>Supabase anon / public key (optional) <input type="text" id="slos-sb-key" value="<?php echo esc_attr( $settings['supabase_anon_key'] ); ?>" /></label>

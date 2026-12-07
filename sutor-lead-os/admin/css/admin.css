@@ -9,7 +9,7 @@
 .slos-admin label.slos-field, .slos-admin .slos-card > label {
   display: block; margin: 0 0 12px; font-weight: 600;
 }
-.slos-admin input[type=text], .slos-admin input[type=url], .slos-admin textarea, .slos-admin select {
+.slos-admin input[type=text], .slos-admin input[type=url], .slos-admin input[type=email], .slos-admin textarea, .slos-admin select {
   width: 100%; margin-top: 4px; font-weight: 400;
 }
 .slos-admin .slos-check { font-weight: 500; display: flex; align-items: center; gap: 8px; }

@@ -41,6 +41,7 @@
     state.form_id = document.getElementById('slos-form-id').value;
     state.whatsapp_number = document.getElementById('slos-wa-number').value;
     state.whatsapp_template = document.getElementById('slos-wa-tpl').value;
+    state.notification_email = document.getElementById('slos-notify-email').value;
     state.enable_gtm = document.getElementById('slos-enable-gtm').checked ? 1 : 0;
     state.supabase_url = document.getElementById('slos-sb-url').value;
     state.supabase_anon_key = document.getElementById('slos-sb-key').value;
@@ -252,6 +253,7 @@
         if (res.success) {
           state = res.data.settings;
           alert('Saved.');
+          hydrateBasics();
           renderQuestions();
           renderRules();
         } else {
@@ -273,6 +275,7 @@
       'slos-form-id': 'form_id',
       'slos-wa-number': 'whatsapp_number',
       'slos-wa-tpl': 'whatsapp_template',
+      'slos-notify-email': 'notification_email',
       'slos-sb-url': 'supabase_url',
       'slos-sb-key': 'supabase_anon_key'
     };
@@ -368,7 +371,7 @@
     var next = JSON.parse(JSON.stringify(state));
     var keys = [
       'enabled','client_id','form_id','popup_title','popup_subtitle','fab_label','cta_label',
-      'close_label','auto_show_fab','dialog_position','whatsapp_number','whatsapp_template','enable_gtm',
+      'close_label','auto_show_fab','dialog_position','whatsapp_number','whatsapp_template','notification_email','enable_gtm',
       'supabase_url','supabase_anon_key','questions','qualification_rules'
     ];
     keys.forEach(function (k) {

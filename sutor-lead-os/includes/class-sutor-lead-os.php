@@ -34,6 +34,15 @@ class Sutor_Lead_OS {
 	}
 
 	/**
+	 * Address that receives the new-lead notification when none is configured.
+	 *
+	 * @return string
+	 */
+	public static function default_notification_email() {
+		return 'sutordigital@gmail.com';
+	}
+
+	/**
 	 * Default settings used on first install / reset.
 	 *
 	 * @return array
@@ -56,6 +65,7 @@ class Sutor_Lead_OS {
 {answers}
 
 Lead ID: {lead_id}",
+			'notification_email'  => self::default_notification_email(),
 			'enable_gtm'          => 1,
 			'supabase_url'        => '',
 			'supabase_anon_key'   => '',

@@ -36,10 +36,15 @@ Two different sites can run **identical plugin code** with totally different que
 1. Visitor fills the popup and clicks the green CTA.
 2. Browser `POST`s to `/wp-json/sutor-lead-os/v1/leads` with answers + `gclid`/`gbraid`/`wbraid`/`utm_*` + landing URL.
 3. PHP validates, qualifies (server-side), inserts into `{prefix}sutor_lead_os_leads` (deduped by hash).
-4. Response returns `lead_id`, `qualified`, `qualify_reason`, `whatsapp_url`, `fire_events`.
-5. Only then does the browser fire dataLayer events and open WhatsApp.
-6. If save fails, **no** conversion events fire and WhatsApp does **not** open.
-7. Repeat clicks with the same answers/phone/landing reuse the existing lead (`fire_events: false`) — no duplicate rows/events.
+4. When the row is new, WordPress sends a plain-text notification with `wp_mail` to **Lead OS → Form Settings → Notification email**. The default, and the address used when that field is empty or invalid, is `sutordigital@gmail.com`. The message includes the site, client/form ids, lead id, qualification, contact fields, answers, and landing/UTM source. It does not include the Supabase key or the visitor IP. A mail failure does not roll back the save or block WhatsApp.
+5. Response returns `lead_id`, `qualified`, `qualify_reason`, `whatsapp_url`, `fire_events`.
+6. Only then does the browser fire dataLayer events and open WhatsApp.
+7. If save fails, **no** conversion events fire, **no** notification email is sent, and WhatsApp does **not** open.
+8. Repeat clicks with the same answers/phone/landing reuse the existing lead (`fire_events: false`) — no duplicate rows, events, or notification emails.
+
+Opening the form, or following a WhatsApp link without a completed save, does not send this email. `lead_saved` is the finished-submit signal. `whatsapp_open` is only the handoff after that save.
+
+Delivery depends on WordPress mail (`wp_mail`). This plugin does not add SMTP credentials. If the host cannot send mail, use the site's existing mail setup; Lead OS will keep using `wp_mail`.
 
 View leads under **Lead OS → Leads**.
 
